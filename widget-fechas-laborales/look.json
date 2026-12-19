@@ -1,0 +1,15 @@
+{
+  "level": 2,
+  "use": "office",
+  "core": "next Ecuador labor-law deadline (decimos, utilidades, IESS) with days left, then the upcoming deadlines and holidays",
+  "asked": "",
+  "theme": false,
+  "build": "holidays",
+  "things": ["tear-off calendar page", "rubber stamp", "payroll envelope", "file folder tab", "time ruler", "wall planner grid"],
+  "ideas": [
+    {"name": "Calendar page", "body": "a flat calendar tile with a deep teal header band holding the month, the big day number below", "holds": "tile shows date of next deadline, beside it the name and days left", "detail": "no rings, no shadow", "own": false, "ground": "#FFFFFF #0F6E6E #E6F2F1 / dark #12191A #3FB8B0", "type": "default", "rows": "date tile small at leading, title over meta line", "fit": 5, "calm": false},
+    {"name": "Time ruler", "body": "a horizontal ruler of 30 days with ticks, deadlines as teal marks", "holds": "position of mark is days left", "detail": "no numbers on every tick", "own": false, "ground": "#F4F7F7 #0F6E6E #9AA7A7 / dark #101515 #3FB8B0", "type": "default", "rows": "days-left number leading, title, date trailing", "fit": 3, "calm": false},
+    {"name": "Folder tab", "body": "a file folder shape with a tab carrying the category", "holds": "tab is the category, folder face holds the deadline", "detail": "no paper texture", "own": false, "ground": "#FFFFFF #3D5A99 #E8ECF5 / dark #12141A #8FA8E6", "type": "default", "rows": "colored category dot, title, date", "fit": 3, "calm": false},
+    {"name": "Plain card", "body": "white card, ink text, teal icon and teal days count", "holds": "big days count leads, title below", "detail": "no graphic", "own": false, "ground": "#FFFFFF #1B1F1F #0F6E6E / dark #121414 #3FB8B0", "type": "default", "rows": "title over date, days trailing", "fit": 4, "calm": true}
+  ]
+}
