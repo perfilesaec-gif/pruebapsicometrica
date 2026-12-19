@@ -1,0 +1,15 @@
+{
+  "level": 4,
+  "use": "personal",
+  "core": "days I exercised this month as scratch tiles, a character that grows stronger with the count, my days vs my girlfriend's days, the winner gets a dinner out at month end",
+  "asked": "dynamic, a character that gets stronger, scratch-card days",
+  "theme": false,
+  "build": "pushups",
+  "things": ["scratch card", "dumbbell", "gym chalk board", "trophy", "boxing ring scoreboard", "restaurant plate"],
+  "ideas": [
+    {"name": "Scratch month", "body": "the month as silver scratch tiles on a deep violet ground, scratched days show a gold star, a flat strong blob character that grows arms", "holds": "tiles are days, character size and arms are the count", "detail": "no shine on tiles, flat", "own": false, "ground": "#2B1B5A #6C4CE0 #C9C3DB #FFC53D / dark #160D33", "type": "rounded", "rows": "tiles in a 7 column grid", "fit": 5, "calm": false},
+    {"name": "Scoreboard duel", "body": "two big numbers side by side like a match board on deep green", "holds": "my days left, her days right", "detail": "no lights", "own": false, "ground": "#0F3D2E #2FBF71 #E6F4EC / dark #07211A", "type": "rounded", "rows": "dots of the month under each number", "fit": 4, "calm": false},
+    {"name": "Dumbbell level", "body": "a dumbbell whose plates add up with the days on coral ground", "holds": "plates are weeks of days", "detail": "no metal texture", "own": false, "ground": "#FF8A70 #3A1208 #FFE1D8 / dark #3A1208", "type": "rounded", "rows": "plates", "fit": 3, "calm": false},
+    {"name": "Plain card", "body": "white card, ink, one blue accent for the scratched days", "holds": "big count, dots of the month", "detail": "no character", "own": false, "ground": "#FFFFFF #1B1F2A #3A6FF7 / dark #121418", "type": "rounded", "rows": "dots grid", "fit": 3, "calm": true}
+  ]
+}
