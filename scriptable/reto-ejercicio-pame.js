@@ -8,8 +8,8 @@
 //  - Los datos se guardan solo en este iPhone.
 
 // ======== AJUSTES: cambia estos nombres si quieres ========
-const YO = "Pame";
-const RIVAL = "Mi amor";          // pon aquí el nombre o apodo de tu novio
+const YO = "Yo";                  // quien usa este iPhone (Pame)
+const RIVAL = "Are";              // el rival que se muestra
 const PREMIO = "una salida a comer";
 // ==========================================================
 
