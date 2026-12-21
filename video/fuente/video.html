@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<link rel="stylesheet" href="node_modules/@fontsource/sora/700.css">
+<link rel="stylesheet" href="node_modules/@fontsource/sora/800.css">
+<link rel="stylesheet" href="node_modules/@fontsource/inter/400.css">
+<link rel="stylesheet" href="node_modules/@fontsource/inter/600.css">
+<script src="node_modules/qrcode-generator/qrcode.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:540px;height:960px;overflow:hidden;background:#ff5b3a;font-family:Inter,sans-serif;color:#fff}
+#stage{position:absolute;inset:0}
+.cap{position:absolute;left:32px;right:32px;top:70px;text-align:center}
+.pill{display:inline-block;background:#ffd23f;color:#22102e;font:800 16px Sora;padding:6px 14px;border-radius:99px;margin-bottom:12px}
+.cap h1{font:800 34px/1.08 Sora;margin:0}
+.phone{position:absolute;left:50%;top:250px;width:300px;height:615px;margin-left:-150px;background:#0d0712;border-radius:44px;padding:12px;box-shadow:0 26px 0 -12px rgba(42,22,56,.45)}
+.scr{position:relative;height:100%;border-radius:34px;overflow:hidden;background:linear-gradient(#3a2550,#1a0f24)}
+.notch{position:absolute;z-index:5;top:10px;left:50%;margin-left:-45px;width:90px;height:24px;background:#0d0712;border-radius:20px}
+.ts{position:absolute;inset:0;padding:46px 14px 14px}
+.brand{position:absolute;left:0;right:0;bottom:34px;text-align:center;font:800 20px Sora;display:flex;justify-content:center;align-items:center;gap:8px}
+.brand i{width:28px;height:28px;border-radius:8px;background:#2a1638;color:#ffd23f;display:grid;place-items:center;font-style:normal;font-size:16px}
+.toast{background:rgba(255,255,255,.94);color:#22102e;border-radius:16px;padding:10px 12px;font-size:13px;line-height:1.35;display:flex;gap:9px;margin-bottom:10px}
+.toast .ic{flex:none;width:28px;height:28px;border-radius:8px;background:#2a1638;color:#fff;display:grid;place-items:center;font:800 14px Sora}
+.toast small{display:block;color:#6b5a76;font-size:12px}
+.lockt{text-align:center;margin:20px 0 24px;color:#fff}
+.lockt b{display:block;font:700 60px Sora;line-height:1}
+.lockt span{font-size:14px;opacity:.85}
+.card{background:#2a1638;border-radius:16px;padding:14px;color:#fff;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.top{display:flex;gap:9px;align-items:center;margin-bottom:12px}
+.logo{width:34px;height:34px;border-radius:50%;background:#fff;color:#2a1638;display:grid;place-items:center;font:800 16px Sora;flex:none}
+.top b{font:700 15px Sora;display:block}.top small{font-size:12px;opacity:.85}
+.stamps{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:6px 0 12px}
+.st{aspect-ratio:1;border-radius:50%;border:2px dashed rgba(255,255,255,.55);display:grid;place-items:center}
+.st i{display:block;width:100%;height:100%;border-radius:50%;background:#fff;position:relative}
+.st i::after{content:"";position:absolute;inset:27%;border-radius:50%;background:#2a1638}
+.row{display:flex;justify-content:space-between;font-size:12px;opacity:.9}
+.row b{display:block;font-size:13px}
+.qr{background:#fff;border-radius:10px;padding:8px;margin:12px auto 0;position:relative;overflow:hidden}
+.qr svg{display:block;width:100%}
+.beam{position:absolute;left:0;right:0;height:4px;background:#ff5b3a;box-shadow:0 0 14px #ff5b3a}
+.done{background:#ffd23f;color:#22102e;border-radius:9px;padding:7px 9px;font-weight:600;font-size:13px;margin-bottom:8px}
+.cam{background:linear-gradient(#5b4334,#2b1d15)}
+.wall{position:absolute;left:0;right:0;top:0;height:58%;background:linear-gradient(#e9d8c4,#cdb497)}
+.counter{position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(#7a4b2c,#4a2b17);border-top:6px solid #9a6440}
+.tent{position:absolute;left:50%;top:27%;width:62%;margin-left:-31%;background:#fff;border-radius:8px;overflow:hidden;color:#22102e;text-align:center;font-size:12px;line-height:1.25;box-shadow:0 14px 0 -6px rgba(0,0,0,.35)}
+.tent .hd{background:#2a1638;color:#fff;font:700 13px Sora;padding:8px}
+.tent .q{width:64%;margin:8px auto 4px}
+.tent p{margin:0 6px 9px}
+.aim{position:absolute;left:50%;top:38%;width:56%;aspect-ratio:1;margin-left:-28%;border:3px solid #ffd23f;border-radius:16px}
+.ban{position:relative;z-index:3;background:rgba(255,255,255,.95);color:#22102e;border-radius:14px;padding:10px 12px;font-size:13px}
+.ban b{display:block}
+.web{background:#fff;color:#22102e;display:flex;flex-direction:column}
+.url{background:#f0ebf2;border-radius:10px;padding:6px;font-size:12px;color:#6b5a76;text-align:center;margin-bottom:12px}
+.web h4{font:700 18px/1.15 Sora;margin:8px 0 12px;text-align:center}
+.fi{border:1.5px solid #e3d8e8;border-radius:9px;padding:7px 10px;font-size:14px;margin-bottom:8px;min-height:50px}
+.fi small{display:block;color:#8a7a95;font-size:11px}
+.fi.on{border-color:#ff5b3a}
+.ck{display:flex;gap:7px;font-size:12px;line-height:1.3;margin:7px 0;color:#4a3a55}
+.ck i{flex:none;width:16px;height:16px;border-radius:4px;border:1.5px solid #cbbcd3;display:grid;place-items:center;color:#fff;font-style:normal;font-size:11px}
+.ck i.on{background:#2a1638;border-color:#2a1638}
+.go{margin-top:auto;background:#2a1638;color:#fff;border-radius:12px;text-align:center;padding:12px;font:600 15px Inter}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#f4f1f6;border-radius:22px 22px 0 0;padding:16px 14px 22px;color:#22102e}
+.sh{display:flex;justify-content:space-between;font-size:15px;margin-bottom:14px}
+.sh b{color:#0f6fff;display:inline-block}
+.tap{position:absolute;width:44px;height:44px;border-radius:50%;background:rgba(255,91,58,.45);border:3px solid #ff5b3a}
+.intro,.outro{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 40px}
+.intro h1{font:800 62px/1.02 Sora;margin:0}
+.intro p{font-size:22px;margin:18px 0 0;opacity:.95}
+.outro{background:#2a1638;text-align:center;align-items:center}
+.outro h1{font:800 44px/1.06 Sora;margin:18px 0 14px}
+.outro p{font-size:20px;margin:0 0 8px;color:#e8dcef}
+.outro .cta{margin-top:26px;background:#ff5b3a;color:#fff;font:700 22px Sora;padding:16px 26px;border-radius:16px}
+.big{font:800 64px Sora;color:#ffd23f}
+.mini{display:flex;gap:10px;margin-top:22px;justify-content:center}
+.mini span{background:rgba(255,255,255,.12);border-radius:99px;padding:7px 14px;font-size:16px}
+</style></head><body><div id="stage"></div>
+<script>
+const $s=document.getElementById('stage');
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const ez=x=>{x=cl(x);return 1-(1-x)**3};
+const pop=x=>{x=cl(x);return x<.6?ez(x/.6)*1.15:1.15-.15*ez((x-.6)/.4)};
+let QR='';
+function qr(text){const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount();let r='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))r+=`M${x} ${y}h1v1h-1z`;return `<svg viewBox="-1 -1 ${n+2} ${n+2}" shape-rendering="crispEdges"><path d="${r}" fill="#22102e"/></svg>`}
+const QJ=qr('https://fielo.ec/cafe-la-ronda/unirse'),QC=qr('fielo:demo-sofia');
+const note=(t,m,w='ahora',e=1)=>`<div class="toast" style="transform:translateY(${-30*(1-e)}px);opacity:${e}"><span class="ic">C</span><div><small>Café La Ronda · ${w}</small><b>${t}</b><br>${m}</div></div>`;
+const lock=(notes,date,time='9:41')=>`<div class="ts"><div class="lockt"><b>${time}</b><span>${date}</span></div>${notes}</div>`;
+function card(filled,{popIdx=-1,pp=1,visits=filled,qrH=0,beam=-1,full=0}={}){
+ const st=Array.from({length:8},(_,i)=>{let inner='';if(i<filled){const sc=i===popIdx?pop(pp):1;inner=`<i style="transform:scale(${sc})"></i>`}return `<span class="st">${inner}</span>`}).join('');
+ return `<div class="card"><div class="top"><span class="logo">C</span><div><b>Café La Ronda</b><small>Un café gratis</small></div></div><div class="stamps">${st}</div>
+ ${full?`<div class="done" style="opacity:${full};transform:scale(${.9+.1*full})">¡Tarjeta completa! Pide tu premio en caja.</div>`:''}
+ <div class="row"><div>Cliente<b>Sofía</b></div><div style="text-align:right">Visitas<b>${visits}</b></div></div>
+ <div class="qr" style="width:${qrH||100}px">${QC}${beam>=0?`<div class="beam" style="top:${beam*100}%"></div>`:''}</div></div>`}
+const type=(s,t)=>s.slice(0,Math.floor(cl(t)*s.length));
+const S=[
+ {d:3.2,f:t=>`<div class="intro" style="opacity:${ez(t*3)}"><h1 style="transform:translateY(${20*(1-ez(t*2))}px)">¿Tus clientes vuelven?</h1><p style="opacity:${ez((t-.8)*2)}">Así funciona una tarjeta de fidelización en su celular. Sin cartón y sin apps.</p></div>`,raw:1},
+ {d:4.2,n:1,c:'Escanea el QR del mostrador',p:t=>`<div class="ts cam"><div class="wall"></div><div class="counter"></div><div class="tent"><div class="hd">Café La Ronda</div><div class="q">${QJ}</div><p><b>Únete al club</b><br>Un café gratis</p></div>
+  <div class="aim" style="transform:scale(${1.25-.25*ez(t/1.2)});opacity:${ez(t*2)}"></div>${t>1.6?`<div class="ban" style="opacity:${ez((t-1.6)*3)};transform:translateY(${-20*(1-ez((t-1.6)*3))}px)"><b>Abrir fielo.ec</b>Toca para unirte al club</div>`:''}
+  ${t>2.8?`<div class="tap" style="left:120px;top:58px;opacity:${1-ez((t-3.4)*2)};transform:scale(${pop((t-2.8)*2)})"></div>`:''}</div>`},
+ {d:4.6,n:2,c:'Se registra en un minuto, sin descargar nada',p:t=>`<div class="ts web"><div class="url">fielo.ec/cafe-la-ronda/unirse</div><div style="display:flex;justify-content:center"><span class="logo" style="box-shadow:0 0 0 1.5px #e3d8e8">C</span></div><h4>Únete al club de Café La Ronda</h4>
+  <div class="fi ${t<1.3?'on':''}"><small>Nombre</small>${type('Sofía Herrera',t/1.1)}</div><div class="fi ${t>=1.3&&t<2.4?'on':''}"><small>Celular</small>${type('099 555 0123',(t-1.3)/.9)}</div><div class="fi ${t>=2.4&&t<3?'on':''}"><small>Cumpleaños</small>${t>2.6?'14 de marzo':''}</div>
+  <div class="ck"><i class="${t>3.1?'on':''}">${t>3.1?'✓':''}</i>Acepto el tratamiento de mis datos (LOPDP).</div><div class="ck"><i class="${t>3.4?'on':''}">${t>3.4?'✓':''}</i>Quiero recibir avisos y promociones.</div>
+  <div class="go" style="transform:scale(${t>3.9?1-.05*Math.sin(cl((t-3.9)/.4)*Math.PI):1})">Añadir a mi wallet</div></div>`},
+ {d:3.6,n:3,c:'Su tarjeta queda en Apple Wallet o Google Wallet',p:t=>`<div class="ts" style="background:rgba(0,0,0,${.55*ez(t*2)})"><div class="sheet" style="transform:translateY(${100*(1-ez(t/.7))}%)"><div class="sh"><span>Cancelar</span><b style="transform:scale(${t>2.2?1-.12*Math.sin(cl((t-2.2)/.4)*Math.PI):1})">Añadir</b></div>${card(0,{visits:0})}${t>2.1?`<div class="tap" style="right:2px;top:2px;opacity:${1-ez((t-2.7)*2)};transform:scale(${pop((t-2.1)*2)})"></div>`:''}</div></div>`},
+ {d:3.2,n:4,c:'Y recibe la bienvenida',p:t=>lock(note('Tarjeta añadida','¡Bienvenida, Sofía! Ya tienes tu tarjeta en el wallet.','ahora',ez((t-.4)*2.5)),'lunes 12 de enero','9:41')},
+ {d:5,n:5,c:'En caja, el sello se suma al instante',p:t=>`<div class="ts">${t>3.2?note('¡Sello sumado!','Te faltan 6 sellos para un café gratis.','ahora',ez((t-3.2)*3)):''}${card(t>2.3?2:1,{popIdx:1,pp:(t-2.3)*2.2,visits:t>2.3?2:1,qrH:t>3.2?100:150,beam:t>.8&&t<2.3?((t-.8)/.75)%1:-1})}</div>`},
+ {d:3.6,n:6,c:'Si deja de venir, se lo recordamos',p:t=>lock(note('Te extrañamos','Vuelve esta semana y te regalamos un sello doble.','hace 2 min',ez((t-.4)*2.5)),'viernes 13 de febrero','18:20')},
+ {d:3.4,n:7,c:'Y en su cumpleaños, un regalo',p:t=>lock(note('¡Feliz cumpleaños, Sofía!','Hoy tienes un sello de regalo. Te esperamos.','ahora',ez((t-.4)*2.5)),'sábado 14 de marzo','10:05')},
+ {d:4.6,n:8,c:'Completa la tarjeta y gana su premio',p:t=>{const f=Math.min(8,5+Math.floor(cl((t-.3)/1.5)*3.999));const last=5+Math.floor(cl((t-.3)/1.5)*3.999)-1;
+  return `<div class="ts">${t>3.2?note('¡Disfruta tu premio!','Un café gratis. Tu tarjeta empieza de nuevo.','ahora',ez((t-3.2)*3)):''}${card(f,{popIdx:last,pp:((t-.3)/1.5*3.999%1)*1.6,visits:f+3,full:ez((t-2)*2.5)})}</div>`}},
+ {d:5.4,f:t=>`<div class="outro" style="opacity:${ez(t*3)}"><div class="brand" style="position:static;font-size:30px"><i style="width:44px;height:44px;font-size:24px;background:#ff5b3a;color:#fff">F</i>Fielo</div>
+  <h1>Haz que tus clientes vuelvan</h1><p>Tarjetas de sellos, puntos o cashback en el celular de tus clientes.</p>
+  <div class="mini" style="opacity:${ez((t-.8)*2.5)}"><span>Sin apps</span><span>Sin cartón</span><span>Avisos gratis</span></div>
+  <div class="cta" style="opacity:${ez((t-1.6)*2.5)};transform:scale(${t>1.6?pop((t-1.6)*1.5):.8})">Empieza gratis hoy</div>
+  <p style="margin-top:18px;opacity:${ez((t-2.4)*2.5)}">Planes desde $0 al mes</p></div>`,raw:1}
+];
+const TOTAL=S.reduce((a,s)=>a+s.d,0);
+window.TOTAL=TOTAL;
+window.seek=T=>{let a=0,i=0;while(i<S.length-1&&T>=a+S[i].d){a+=S[i].d;i++}const s=S[i],t=T-a;
+ if(s.raw){$s.innerHTML=s.f(t);return}
+ const capE=ez(t*3);
+ $s.innerHTML=`<div class="cap" style="opacity:${capE};transform:translateY(${12*(1-capE)}px)"><span class="pill">Paso ${s.n}</span><h1>${s.c}</h1></div>
+ <div class="phone"><div class="scr"><div class="notch"></div>${s.p(t)}</div></div><div class="brand"><i>F</i>Fielo</div>`};
+seek(0);
+</script></body></html>

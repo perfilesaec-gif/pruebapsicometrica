@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fielo tarjetas de fidelización</title>
+<meta name="claude:search" content="Prototipo funcional de una plataforma de tarjetas de fidelización digitales para negocios: el dueño diseña una tarjeta de sellos, puntos o cashback, el cliente se registra con un QR y el personal suma sellos en caja. Un recorrido paso a paso muestra la experiencia del cliente en su celular. Incluye avisos automáticos, promociones por segmento, estadísticas y planes de precios. Se ve como un panel de producto con un teléfono que muestra la tarjeta en el wallet, en coral, ciruela y amarillo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#170d1f);--ink:light-dark(#22102e,#f6eefa);--mut:light-dark(#6b5a76,#bba9c7);
+--line:light-dark(#eadfee,#3a2747);--soft:light-dark(#fbf5fc,#221530);
+--coral:#ff5b3a;--plum:#2a1638;--sun:#ffd23f;--card:light-dark(#fff,#20132c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,50px);font-weight:800}
+h2{font-size:clamp(24px,3vw,32px);font-weight:700;margin-bottom:6px}
+h3{font-size:18px;font-weight:700}
+p{margin:0 0 10px}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--coral);color:#fff;padding-block:18px 0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font:800 24px Sora,sans-serif;display:flex;align-items:center;gap:8px}
+.brand i{width:30px;height:30px;border-radius:9px;background:var(--plum);display:grid;place-items:center;font-style:normal;color:var(--sun);font-size:17px}
+.demo{font-size:13px;background:rgba(0,0,0,.18);padding:4px 10px;border-radius:99px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;padding-top:28px}
+.hero p{font-size:18px;max-width:34em;opacity:.95}
+.kpis{display:flex;gap:22px;flex-wrap:wrap;margin:18px 0 28px}
+.kpis b{display:block;font:800 30px Sora,sans-serif}
+.kpis span{font-size:14px;opacity:.9}
+nav{display:flex;gap:6px;overflow-x:auto;padding:0 0 0;margin-top:10px;scrollbar-width:none}
+nav button{flex:none;background:transparent;color:#fff;border:0;border-radius:12px 12px 0 0;padding:12px 16px;font:600 15px Inter,sans-serif;cursor:pointer;min-height:44px}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+/* phone */
+.phone{justify-self:center;width:min(300px,100%);aspect-ratio:9/18.5;background:#0d0712;border-radius:42px;padding:12px;box-shadow:0 18px 0 -10px rgba(0,0,0,.25);position:relative;margin-bottom:24px}
+.screen{height:100%;border-radius:32px;background:linear-gradient(#3a2550,#1a0f24);overflow:hidden;position:relative;padding:44px 14px 14px;color:#fff}
+.notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:90px;height:24px;background:#0d0712;border-radius:20px}
+.clock{text-align:center;font:600 13px Inter;opacity:.8;position:absolute;top:14px;left:18px}
+.toast{background:rgba(255,255,255,.92);color:#22102e;border-radius:16px;padding:9px 11px;font-size:13px;line-height:1.35;margin-bottom:10px;display:flex;gap:9px;align-items:flex-start}
+.toast .ic{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font:800 14px Sora;color:#fff}
+.toast small{display:block;color:#6b5a76;font-size:12px}
+.wcard{border-radius:16px;padding:14px;color:#fff;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.wtop{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.logo{width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;font:800 16px Sora;flex:none}
+.wtop b{font:700 15px Sora;display:block;line-height:1.1}
+.wtop small{font-size:12px;opacity:.85}
+.stamps{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:8px 0 12px}
+.st{aspect-ratio:1;border-radius:50%;border:2px dashed rgba(255,255,255,.6);display:grid;place-items:center}
+.st.on{background:#fff;border-style:solid}
+.st.on::after{content:"";width:46%;height:46%;border-radius:50%;background:currentColor}
+.big{font:800 34px Sora;margin:6px 0 2px}
+.wrow{display:flex;justify-content:space-between;font-size:12px;opacity:.9;gap:8px}
+.wrow b{display:block;font-size:13px;opacity:1}
+.wqr{background:#fff;border-radius:10px;padding:8px;width:96px;margin:12px auto 0}
+.wqr svg,.qrbox svg{display:block;width:100%;height:auto}
+/* main */
+main .band{padding-top:clamp(28px,4vw,48px)}
+.view{display:none}.view.on{display:block}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.panel{background:var(--soft);border-radius:18px;padding:20px}
+.lead{color:var(--mut);max-width:60ch;margin-bottom:20px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 5px}
+input,select,textarea{width:100%;font:16px Inter,sans-serif;padding:11px 12px;border:1.5px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink);min-height:44px}
+textarea{min-height:80px;resize:vertical}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:500;margin:12px 0}
+.chk input{width:22px;height:22px;min-height:0;flex:none;margin-top:2px;accent-color:var(--coral)}
+.btn{background:var(--coral);color:#fff;border:0;border-radius:12px;padding:11px 18px;font:600 15px Inter,sans-serif;cursor:pointer;min-height:44px}
+.btn.alt{background:var(--plum);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1 1 90px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:11px;padding:10px;font:600 15px Inter;cursor:pointer;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--plum);color:#fff;border-color:var(--plum)}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.swatches button{width:40px;height:40px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+.swatches button[aria-pressed=true]{border-color:var(--ink)}
+.tpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.tpls button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px;text-align:left;cursor:pointer;font:14px Inter;min-height:44px}
+.tpls b{display:block;font-size:15px}
+.list{display:flex;flex-direction:column;gap:6px;max-height:420px;overflow:auto}
+.cli{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--card);border:1.5px solid var(--line);cursor:pointer;text-align:left;color:var(--ink);font:15px Inter;width:100%;min-height:44px}
+.cli[aria-pressed=true]{border-color:var(--coral);box-shadow:0 0 0 2px var(--coral) inset}
+.cli small{color:var(--mut);display:block;font-size:13px}
+.pill{font-size:13px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--sun);color:#22102e;white-space:nowrap}
+.note{font-size:13px;color:var(--mut)}
+.msg{margin-top:12px;padding:10px 12px;border-radius:11px;background:var(--plum);color:#fff;font-size:15px;display:none}
+.msg.on{display:block}
+.qrbox{background:#fff;border-radius:16px;padding:16px;max-width:230px}
+.auto{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1.5px solid var(--line)}
+.auto:last-child{border:0}
+.auto p{color:var(--mut);font-size:14px;margin:4px 0 0}
+.sw{position:relative;width:52px;height:30px;flex:none}
+.sw input{opacity:0;position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer;min-height:0}
+.sw span{position:absolute;inset:0;border-radius:99px;background:var(--line);pointer-events:none;transition:.2s}
+.sw span::after{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+span{background:var(--coral)}
+.sw input:checked+span::after{left:25px}
+.sw input:focus-visible+span{outline:3px solid var(--sun);outline-offset:2px}
+.stat b{display:block;font:800 clamp(30px,4vw,44px) Sora}
+.stat span{color:var(--mut);font-size:14px}
+.stat em{font-style:normal;color:var(--coral);font-weight:600;font-size:14px}
+.bars{display:flex;align-items:flex-end;gap:5px;height:180px;margin-top:14px;border-bottom:1.5px solid var(--line)}
+.bars div{flex:1;background:var(--coral);border-radius:6px 6px 0 0;position:relative;min-height:2px}
+.bars div.hi{background:var(--plum)}
+.bars div span{position:absolute;top:-20px;left:0;right:0;text-align:center;font-size:12px;color:var(--mut)}
+.blab{display:flex;gap:5px;font-size:12px;color:var(--mut);margin-top:4px}
+.blab span{flex:1;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1.5px solid var(--line)}
+th{font-size:13px;color:var(--mut);font-weight:600}
+.scroll{overflow-x:auto}
+.plan{background:var(--soft);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:8px}
+.plan.top{background:var(--plum);color:#fff}
+.plan.top .note,.plan.top li{color:#e8dcef}
+.price{font:800 40px Sora}
+.price small{font:500 15px Inter}
+.plan ul{padding-left:18px;margin:6px 0;font-size:15px}
+.promo{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 0;border-bottom:1.5px solid var(--line)}
+.prog{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:6px}
+.prog i{display:block;height:100%;background:var(--coral)}
+footer{background:var(--plum);color:#e8dcef;font-size:14px}
+footer b{color:#fff}
+
+/* recorrido */
+body[data-tab=recorrido] .hero .phone{display:none}
+body[data-tab=recorrido] .hero{grid-template-columns:minmax(0,1fr)}
+.tour{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:clamp(20px,4vw,56px);align-items:start}
+.tour .phone{width:min(320px,100%);margin:0 auto}
+.tnow{background:var(--plum);color:#fff;border-radius:18px;padding:20px;margin-bottom:16px}
+.tnow .note{color:#d9c8e6}
+.tnow h3{font-size:24px;margin:4px 0 8px}
+.tnow p{font-size:17px;margin:0}
+.steps{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:4px}
+.steps button{width:100%;text-align:left;background:transparent;border:0;border-radius:11px;padding:9px 12px;font:15px Inter,sans-serif;color:var(--mut);cursor:pointer;display:flex;gap:10px;align-items:center;min-height:44px}
+.steps button b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--ink);font-size:13px}
+.steps button[aria-current=step]{background:var(--soft);color:var(--ink);font-weight:600}
+.steps button[aria-current=step] b,.steps button.done b{background:var(--coral);color:#fff}
+.tctl{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 18px}
+.tctl .btn{flex:1 1 110px}
+.tdots{display:flex;gap:6px;justify-content:center;margin-top:-8px}
+.tdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.tdots i.on{background:var(--coral)}
+.notch{z-index:3}.web .logo{box-shadow:0 0 0 1.5px #e3d8e8}
+.ts{position:absolute;inset:0;padding:44px 14px 14px;display:flex;flex-direction:column}
+.lockt{text-align:center;margin:18px 0 22px}
+.lockt b{display:block;font:700 58px Sora;line-height:1}
+.lockt span{font-size:14px;opacity:.85}
+.cam{background:linear-gradient(#5b4334,#2b1d15)}
+.cam .wall{position:absolute;left:0;right:0;top:0;height:58%;background:linear-gradient(#e9d8c4,#cdb497)}
+.cam .counter{position:absolute;left:-10%;right:-10%;bottom:0;height:42%;background:linear-gradient(#7a4b2c,#4a2b17);border-top:6px solid #9a6440}
+.tent{position:absolute;left:50%;top:30%;transform:translateX(-50%);width:62%;background:#fff;border-radius:8px;box-shadow:0 14px 0 -6px rgba(0,0,0,.35);overflow:hidden;color:#22102e;text-align:center;font-size:11px;line-height:1.25}
+.tent .hd{color:#fff;font:700 12px Sora;padding:7px 6px}
+.tent .q{width:62%;margin:8px auto 4px}
+.tent p{margin:0 6px 8px}
+.aim{position:absolute;left:50%;top:44%;width:52%;aspect-ratio:1;transform:translate(-50%,-6%);border:3px solid var(--sun);border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.18)}
+.camban{position:relative;z-index:2;background:rgba(255,255,255,.94);color:#22102e;border-radius:14px;padding:9px 12px;font-size:13px;margin-top:6px}
+.camban b{display:block}
+.web{background:#fff;color:#22102e}
+.url{background:#f0ebf2;border-radius:10px;padding:6px 10px;font-size:12px;color:#6b5a76;text-align:center;margin-bottom:12px}
+.web h4{font:700 17px Sora;margin:8px 0 4px;text-align:center}
+.web .fi{border:1.5px solid #e3d8e8;border-radius:9px;padding:7px 10px;font-size:13px;margin-bottom:7px}
+.web .fi small{display:block;color:#8a7a95;font-size:11px}
+.web .ck{display:flex;gap:7px;font-size:11px;line-height:1.3;margin:6px 0;color:#4a3a55}
+.web .ck i{flex:none;width:15px;height:15px;border-radius:4px;display:grid;place-items:center;color:#fff;font-style:normal;font-size:10px}
+.web .go{margin-top:auto;color:#fff;border-radius:11px;text-align:center;padding:11px;font:600 14px Inter}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#f4f1f6;border-radius:22px 22px 0 0;padding:14px;color:#22102e}
+.sheet .sh{display:flex;justify-content:space-between;font-size:14px;margin-bottom:12px}
+.sheet .sh b{color:#0f6fff}
+.back{background:#f4f1f6;color:#22102e}
+.back h4{font:700 16px Sora;margin:8px 0 12px}
+.back .it{background:#fff;border-radius:12px;padding:11px 12px;font-size:13px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.back .it small{display:block;color:#8a7a95;font-size:11px}
+.back .tg{flex:none;width:36px;height:22px;border-radius:99px;background:#34c759;position:relative}
+.back .tg::after{content:"";position:absolute;right:2px;top:2px;width:18px;height:18px;border-radius:50%;background:#fff}
+.back .red{color:#d6336c;font-weight:600}
+.scan{position:absolute;inset:auto 14px 18px 14px;background:rgba(255,255,255,.95);color:#22102e;border-radius:14px;padding:10px 12px;font-size:13px;text-align:center}
+@media(max-width:860px){.tour{grid-template-columns:minmax(0,1fr)}.tour .side{order:2}}
+@media(max-width:860px){.hero,.grid2{grid-template-columns:minmax(0,1fr)}.grid3{grid-template-columns:minmax(0,1fr)}.phone{width:min(260px,100%)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="top">
+   <div class="brand"><i>F</i>Fielo</div>
+   <span class="demo">Prototipo de demostración · datos de ejemplo</span>
+  </div>
+  <div class="hero">
+   <div>
+    <h1 id="heroTitle">Tarjetas de fidelización en el celular de tus clientes</h1>
+    <p>Sin cartón y sin apps. El negocio diseña su tarjeta, el cliente se registra escaneando un QR y el personal suma sellos en caja desde cualquier celular.</p>
+    <div class="kpis" id="heroKpis"></div>
+   </div>
+   <div class="phone" aria-label="Vista previa de la tarjeta en el wallet del cliente">
+    <div class="screen">
+     <div class="notch"></div><div class="clock" id="clock">9:41</div>
+     <div id="lock"></div>
+     <div id="wallet"></div>
+    </div>
+   </div>
+  </div>
+  <nav role="tablist" id="tabs"></nav>
+ </div>
+</header>
+
+<main>
+ <section class="band">
+  <div class="wrap">
+
+   <div class="view" id="v-recorrido">
+    <h2>Así lo vive tu cliente</h2>
+    <p class="lead">Once pasos, desde que ve el QR en el mostrador hasta que recibe su premio. Avanza con los botones, con las flechas del teclado o toca «Reproducir».</p>
+    <div class="tour">
+     <div class="side">
+      <div class="tnow" aria-live="polite"><span class="note" id="tNum"></span><h3 id="tTitle"></h3><p id="tDesc"></p></div>
+      <div class="tctl"><button class="btn ghost" id="tPrev">Anterior</button><button class="btn" id="tNext">Siguiente</button><button class="btn alt" id="tPlay">Reproducir</button></div>
+      <ol class="steps" id="tSteps"></ol>
+     </div>
+     <div>
+      <div class="phone" aria-label="Pantalla del celular del cliente"><div class="screen" id="tScreen"></div></div>
+      <div class="tdots" id="tDots"></div>
+      <p class="note" style="text-align:center;margin-top:10px">Cliente de ejemplo: Sofía. Usa la tarjeta que diseñaste en la pestaña Diseño.</p>
+     </div>
+    </div>
+   </div>
+
+   <div class="view" id="v-diseno">
+    <h2>Diseña tu tarjeta</h2>
+    <p class="lead">Elige una plantilla o ajusta todo a mano. La vista previa del teléfono cambia al instante.</p>
+    <div class="grid2">
+     <div class="panel">
+      <h3>Plantillas por negocio</h3>
+      <div class="tpls" id="tpls" style="margin-top:10px"></div>
+      <label for="bizName">Nombre del negocio</label>
+      <input id="bizName" maxlength="28">
+      <label>Tipo de tarjeta</label>
+      <div class="seg" id="typeSeg"></div>
+      <label for="reward">Premio</label>
+      <input id="reward" maxlength="40">
+      <label for="goal" id="goalLab">Sellos para el premio</label>
+      <input id="goal" type="number" min="3" max="20">
+     </div>
+     <div class="panel">
+      <h3>Marca</h3>
+      <label>Color de la tarjeta</label>
+      <div class="swatches" id="swatches"></div>
+      <label for="logoTxt">Inicial o logo (1 a 2 letras)</label>
+      <input id="logoTxt" maxlength="2">
+      <label for="logoFile">O sube tu logo (PNG o JPG)</label>
+      <input id="logoFile" type="file" accept="image/png,image/jpeg">
+      <h3 style="margin-top:22px">QR para el mostrador</h3>
+      <p class="note" style="margin-top:4px">Imprímelo y ponlo en caja. Al escanearlo, el cliente abre el formulario de alta.</p>
+      <div class="row" style="align-items:flex-start">
+       <div class="qrbox" id="counterQr"></div>
+       <div style="flex:1 1 160px">
+        <p class="note">Enlace de alta:</p>
+        <p><code id="joinLink"></code></p>
+        <button class="btn ghost" id="copyLink">Copiar enlace</button>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+
+   <div class="view" id="v-alta">
+    <h2>Alta del cliente</h2>
+    <p class="lead">Lo que ve tu cliente al escanear el QR. Un minuto y la tarjeta queda en su wallet.</p>
+    <div class="grid2">
+     <form class="panel" id="joinForm">
+      <h3 id="joinTitle">Únete al club</h3>
+      <label for="jName">Nombre</label>
+      <input id="jName" required autocomplete="name">
+      <label for="jPhone">Celular</label>
+      <input id="jPhone" required inputmode="tel" placeholder="09 5555 0000">
+      <label for="jBirth">Cumpleaños (opcional)</label>
+      <input id="jBirth" type="date">
+      <label class="chk"><input type="checkbox" id="jData" required> Acepto el tratamiento de mis datos para la gestión de esta tarjeta, conforme a la Ley Orgánica de Protección de Datos Personales.</label>
+      <label class="chk"><input type="checkbox" id="jNotif"> Quiero recibir avisos y promociones (opcional, puedo darme de baja cuando quiera).</label>
+      <button class="btn" type="submit">Añadir a mi wallet</button>
+      <div class="msg" id="joinMsg"></div>
+     </form>
+     <div class="panel">
+      <h3>Cómo funciona en la versión final</h3>
+      <ol style="padding-left:20px">
+       <li>El cliente escanea el QR del mostrador con la cámara de su celular.</li>
+       <li>Llena este formulario corto, sin descargar ninguna app.</li>
+       <li>Toca «Añadir a mi wallet» y la tarjeta entra a Apple Wallet o Google Wallet.</li>
+       <li>Recibe el aviso de bienvenida si aceptó recibir avisos.</li>
+      </ol>
+      <p class="note">En este prototipo la tarjeta aparece en el teléfono de la vista previa. Para el wallet real hacen falta cuentas de desarrollador de Apple y Google y un servidor que firme las tarjetas.</p>
+     </div>
+    </div>
+   </div>
+
+   <div class="view" id="v-caja">
+    <h2>Caja</h2>
+    <p class="lead">Tu equipo escanea la tarjeta del cliente y suma la visita. Aquí el escaneo se simula eligiendo al cliente.</p>
+    <div class="grid2">
+     <div class="panel">
+      <label for="search">Buscar cliente</label>
+      <input id="search" placeholder="Nombre o celular" autocomplete="off">
+      <div class="list" id="cliList" style="margin-top:10px"></div>
+     </div>
+     <div class="panel" id="cashier"></div>
+    </div>
+   </div>
+
+   <div class="view" id="v-avisos">
+    <h2>Avisos automáticos</h2>
+    <p class="lead">Se envían solos a quien aceptó recibirlos. Llegan a la pantalla de bloqueo sin costo por mensaje.</p>
+    <div class="grid2">
+     <div class="panel" id="autos"></div>
+     <div class="panel">
+      <h3>Probar un aviso</h3>
+      <p class="note">Elige un cliente y mira cómo le llega el aviso en el teléfono.</p>
+      <label for="testCli">Cliente</label>
+      <select id="testCli"></select>
+      <label for="testType">Aviso</label>
+      <select id="testType"></select>
+      <div class="row" style="margin-top:14px"><button class="btn" id="testSend">Enviar prueba</button></div>
+      <div class="msg" id="testMsg"></div>
+     </div>
+    </div>
+   </div>
+
+   <div class="view" id="v-promos">
+    <h2>Promociones</h2>
+    <p class="lead">Elige a quién va, escribe el mensaje y mide a las 48 horas cuántos volvieron.</p>
+    <div class="grid2">
+     <form class="panel" id="promoForm">
+      <label>Enviar a</label>
+      <div class="seg" id="segSeg"></div>
+      <p class="note" id="segCount" style="margin-top:8px"></p>
+      <label for="pTitle">Título</label>
+      <input id="pTitle" maxlength="40" value="Te extrañamos">
+      <label for="pText">Mensaje</label>
+      <textarea id="pText" maxlength="140">Vuelve esta semana y te regalamos un sello doble.</textarea>
+      <div class="row" style="margin-top:14px"><button class="btn" type="submit">Enviar promoción</button></div>
+      <div class="msg" id="promoMsg"></div>
+     </form>
+     <div class="panel">
+      <h3>Promociones enviadas</h3>
+      <div id="promoList"></div>
+      <p class="note" style="margin-top:10px">Los resultados a 48 horas son una simulación para la demostración. En la versión final se calculan con las visitas reales registradas en caja.</p>
+     </div>
+    </div>
+   </div>
+
+   <div class="view" id="v-stats">
+    <h2 id="statTitle">Estadísticas</h2>
+    <p class="lead">Altas, visitas, clientes que repiten y premios, día a día. Cada lunes llega un resumen al correo.</p>
+    <div class="grid3" id="statKpis" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))"></div>
+    <div class="panel" style="margin-top:20px">
+     <h3>Visitas de los últimos 14 días</h3>
+     <div class="bars" id="bars"></div>
+     <div class="blab" id="blab"></div>
+    </div>
+    <div class="panel" style="margin-top:20px">
+     <div class="row" style="justify-content:space-between"><h3>Clientes</h3><button class="btn ghost" id="copyCsv">Copiar lista (CSV)</button></div>
+     <p class="note">Tus datos son tuyos: exporta la lista cuando quieras.</p>
+     <div class="scroll"><table class="stack" id="cliTable"></table></div>
+    </div>
+   </div>
+
+   <div class="view" id="v-planes">
+    <h2>Planes</h2>
+    <p class="lead">Precios sugeridos en dólares para el mercado ecuatoriano, sin permanencia. Ajústalos a tus costos.</p>
+    <div class="grid3" id="plans"></div>
+    <div class="panel" style="margin-top:20px">
+     <h3>Para venderlo como servicio</h3>
+     <ul>
+      <li>Costos fijos de la versión real: cuenta de Apple Developer (unos 99 USD al año), cuenta emisora en Google Wallet (sin costo de alta) y un servidor que firme y actualice las tarjetas.</li>
+      <li>Los avisos a la pantalla de bloqueo se envían como actualizaciones de la tarjeta, sin costo por mensaje.</li>
+      <li>Cumplimiento: consentimiento separado para datos y para promociones, opción de baja y exportación o eliminación de datos a pedido del titular (LOPDP).</li>
+      <li>Facturación electrónica del SRI por cada suscripción mensual.</li>
+     </ul>
+    </div>
+   </div>
+
+  </div>
+ </section>
+</main>
+
+<footer class="band">
+ <div class="wrap row" style="justify-content:space-between">
+  <span><b>Fielo</b> · prototipo funcional. Los datos se guardan solo en este navegador.</span>
+  <button class="btn ghost" id="reset" style="color:#fff;border-color:#6b4f80">Reiniciar demostración</button>
+ </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dkey(new Date());
+const daysAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return dkey(d)};
+const parse=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const diff=k=>Math.round((parse(today())-parse(k))/864e5);
+const money=n=>'$'+(Math.round(n*100)/100).toFixed(2);
+
+const COLORS=['#ff5b3a','#2a1638','#0f6fff','#d6336c','#e8a400','#1f8a70','#111111','#7b3fe4'];
+const TPLS=[
+ {n:'Cafetería',t:'sellos',r:'Un café gratis',g:8,c:'#2a1638',l:'C'},
+ {n:'Panadería',t:'sellos',r:'Un pan dulce gratis',g:10,c:'#e8a400',l:'P'},
+ {n:'Peluquería',t:'sellos',r:'Corte gratis',g:6,c:'#d6336c',l:'B'},
+ {n:'Restaurante',t:'puntos',r:'Almuerzo gratis',g:150,c:'#ff5b3a',l:'R'},
+ {n:'Tienda de ropa',t:'cashback',r:'5% de vuelta en saldo',g:5,c:'#111111',l:'T'},
+ {n:'Lavandería',t:'sellos',r:'Un lavado gratis',g:9,c:'#0f6fff',l:'L'}
+];
+const AUTOS=[
+ {k:'alta',n:'Bienvenida',d:'Al darse de alta.',m:c=>`¡Bienvenido, ${c}! Ya tienes tu tarjeta en el wallet.`},
+ {k:'visita',n:'Después de cada visita',d:'Confirma el sello y cuánto falta.',m:(c,s)=>`Gracias por tu visita. ${s}`},
+ {k:'cumple',n:'Cumpleaños',d:'El día de su cumpleaños.',m:c=>`¡Feliz cumpleaños, ${c}! Hoy tienes un sello de regalo.`},
+ {k:'inactivo',n:'Tarjeta sin movimiento',d:'Si pasan 30 días sin visitas.',m:c=>`${c}, hace tiempo no te vemos. Te esperamos con un sello extra.`},
+ {k:'cerca',n:'Cerca de la tienda',d:'Cuando el cliente pasa cerca (ubicación de la tarjeta, sin rastreo).',m:c=>`Estás cerca. ¡Pasa y suma tu sello!`}
+];
+const SEGS=[{k:'todos',n:'Todos'},{k:'m1',n:'Sin venir 30 a 60 días'},{k:'m2',n:'Más de 60 días'},{k:'casi',n:'A 1 o 2 del premio'}];
+const PLANS=[
+ {n:'Gratis',p:0,d:'Para probar en un local',f:['Hasta 30 clientes','1 tarjeta','1 aviso automático','QR para el mostrador']},
+ {n:'Emprende',p:15,d:'Para el negocio de barrio',f:['Clientes ilimitados','Avisos automáticos ilimitados','Estadísticas y resumen semanal','4 promociones al mes'],top:1},
+ {n:'Crece',p:39,d:'Para cadenas y franquicias',f:['Tarjetas y promociones sin límite','Hasta 5 locales','Usuarios por empleado','Exportación de datos']}
+];
+
+const NAMES=[['María José Andrade','0995550101','1990-03-14'],['Carlos Benítez','0985550102',''],['Daniela Cevallos','0995550103','1995-12-21'],['Luis Paredes','0965550104','1988-07-02'],['Andrea Vélez','0975550105',''],['Jorge Montalvo','0995550106','1979-11-30'],['Gabriela Sánchez','0985550107','2000-05-09'],['Fernando Ortiz','0995550108',''],['Valeria Mora','0965550109','1993-08-18'],['Pablo Guerrero','0975550110','']];
+function seed(){
+ const clients=NAMES.map(([n,p,b],i)=>{
+  const visits=[];const k=(i*7)%11+1;let last=[1,3,0,45,2,70,5,38,1,90][i];
+  for(let j=0;j<k;j++)visits.push(daysAgo(last+j*3));
+  return{id:'c'+(i+1),name:n,phone:p,birth:b,consent:i%4!==2,joined:daysAgo(last+k*3+2),visits:visits.reverse(),stamps:k%8,points:k*12,cash:k*0.8,redeemed:Math.floor(k/8)};
+ });
+ return{biz:{name:'Café La Ronda',type:'sellos',reward:'Un café gratis',goal:8,color:'#2a1638',logo:'C',img:''},clients,autos:{alta:true,visita:true,cumple:true,inactivo:true,cerca:false},promos:[{id:'p1',date:daysAgo(9),seg:'m1',title:'Te extrañamos',text:'Vuelve y te damos sello doble.',sent:3,ret:1}],tab:'caja',sel:'c1',notif:null,seg:'m1'};
+}
+const KEY='fielo-demo-v1';
+let S;
+function load(d){try{S=d&&d.biz?d:JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}if(!S||!S.biz)S=seed()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function commit(){save();render()}
+
+function qrSvg(text,dark='#22102e'){
+ if(typeof qrcode!=='function')return '<svg viewBox="0 0 21 21"><rect width="21" height="21" fill="#fff"/><text x="10.5" y="12" font-size="3" text-anchor="middle">QR</text></svg>';
+ const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount();let r='';
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))r+=`M${x} ${y}h1v1h-1z`;
+ return `<svg viewBox="-2 -2 ${n+4} ${n+4}" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${n+4}" height="${n+4}" fill="#fff"/><path d="${r}" fill="${dark}"/></svg>`;
+}
+const slug=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const goalLabel=()=>({sellos:'Sellos para el premio',puntos:'Puntos para el premio',cashback:'Porcentaje de cashback'})[S.biz.type];
+const cur=()=>S.clients.find(c=>c.id===S.sel)||S.clients[0];
+function progress(c){const b=S.biz;
+ if(b.type==='sellos')return{left:b.goal-c.stamps,full:c.stamps>=b.goal,txt:c.stamps>=b.goal?'¡Tarjeta completa! Pide tu premio.':`Te faltan ${b.goal-c.stamps} sellos para ${b.reward.toLowerCase()}.`};
+ if(b.type==='puntos')return{left:b.goal-c.points,full:c.points>=b.goal,txt:c.points>=b.goal?'¡Ya puedes canjear tu premio!':`Te faltan ${b.goal-c.points} puntos.`};
+ return{left:0,full:c.cash>=5,txt:`Tienes ${money(c.cash)} de saldo para tu próxima compra.`};
+}
+
+function logoHtml(b,size){return b.img?`<span class="logo" style="background:#fff url(${b.img}) center/cover"></span>`:`<span class="logo" style="color:${b.color}">${esc(b.logo||b.name[0])}</span>`}
+function renderWallet(){
+ const b=S.biz,c=cur();if(!c){$('wallet').innerHTML='';return}
+ let mid='';
+ if(b.type==='sellos'){const g=Math.min(b.goal,20);mid=`<div class="stamps" style="color:${b.color}">${Array.from({length:g},(_,i)=>`<span class="st${i<c.stamps?' on':''}"></span>`).join('')}</div>`}
+ else if(b.type==='puntos')mid=`<div class="big">${c.points}<small style="font:500 14px Inter"> / ${b.goal} pts</small></div>`;
+ else mid=`<div class="big">${money(c.cash)}</div><div style="font-size:12px;opacity:.85;margin-bottom:8px">saldo cashback · ${b.goal}% de cada compra</div>`;
+ $('wallet').innerHTML=`<div class="wcard" style="background:${b.color}">
+  <div class="wtop">${logoHtml(b)}<div><b>${esc(b.name)}</b><small>${esc(b.reward)}</small></div></div>
+  ${mid}
+  <div class="wrow"><div>Cliente<b>${esc(c.name.split(' ')[0])}</b></div><div style="text-align:right">Visitas<b>${c.visits.length}</b></div></div>
+  <div class="wqr">${qrSvg('fielo:'+c.id)}</div></div>`;
+ const n=S.notif;
+ $('lock').innerHTML=n?`<div class="toast"><span class="ic" style="background:${b.color}">${esc((b.logo||b.name[0]).slice(0,1))}</span><div><small>${esc(b.name)} · ahora</small><b>${esc(n.t)}</b><br>${esc(n.m)}</div></div>`:'';
+ const d=new Date();$('clock').textContent=d.getHours()+':'+pad(d.getMinutes());
+}
+function notify(t,m){S.notif={t,m}}
+
+function stats(){
+ const cs=S.clients,v30=cs.reduce((a,c)=>a+c.visits.filter(v=>diff(v)<30).length,0);
+ const rep=cs.filter(c=>c.visits.length>1).length;
+ return{n:cs.length,v30,rep:cs.length?Math.round(rep/cs.length*100):0,red:cs.reduce((a,c)=>a+c.redeemed,0),new30:cs.filter(c=>diff(c.joined)<30).length};
+}
+function renderHero(){const s=stats();
+ $('heroKpis').innerHTML=[[s.n,'clientes con tarjeta'],[s.v30,'visitas en 30 días'],[s.rep+'%','clientes que repiten']].map(([b,t])=>`<div><b>${b}</b><span>${t}</span></div>`).join('');
+}
+
+const TABS=[['recorrido','Experiencia del cliente'],['diseno','Diseño'],['alta','Alta del cliente'],['caja','Caja'],['avisos','Avisos'],['promos','Promociones'],['stats','Estadísticas'],['planes','Planes']];
+function renderTabs(){
+ $('tabs').innerHTML=TABS.map(([k,n])=>`<button role="tab" data-tab="${k}" aria-selected="${S.tab===k}">${n}</button>`).join('');
+ TABS.forEach(([k])=>$('v-'+k).classList.toggle('on',S.tab===k));
+ document.body.dataset.tab=S.tab;
+}
+
+function renderDesign(){const b=S.biz;
+ $('tpls').innerHTML=TPLS.map((t,i)=>`<button data-tpl="${i}"><b>${t.n}</b>${t.t} · ${esc(t.r)}</button>`).join('');
+ $('typeSeg').innerHTML=[['sellos','Sellos'],['puntos','Puntos'],['cashback','Cashback']].map(([k,n])=>`<button type="button" data-type="${k}" aria-pressed="${b.type===k}">${n}</button>`).join('');
+ $('swatches').innerHTML=COLORS.map(c=>`<button type="button" data-color="${c}" aria-label="Color ${c}" aria-pressed="${b.color===c}" style="background:${c}"></button>`).join('');
+ if(document.activeElement!==$('bizName'))$('bizName').value=b.name;
+ if(document.activeElement!==$('reward'))$('reward').value=b.reward;
+ if(document.activeElement!==$('goal'))$('goal').value=b.goal;
+ if(document.activeElement!==$('logoTxt'))$('logoTxt').value=b.logo;
+ $('goalLab').textContent=goalLabel();
+ const link='https://fielo.ec/'+slug(b.name)+'/unirse';
+ $('joinLink').textContent=link;$('counterQr').innerHTML=qrSvg(link);
+ $('joinTitle').textContent='Únete al club de '+b.name;
+}
+
+function renderCaja(){
+ const q=$('search').value.trim().toLowerCase();
+ const list=S.clients.filter(c=>!q||c.name.toLowerCase().includes(q)||c.phone.includes(q));
+ $('cliList').innerHTML=list.length?list.map(c=>{const p=progress(c);return `<button class="cli" data-cli="${esc(c.id)}" aria-pressed="${c.id===S.sel}"><span>${esc(c.name)}<small>${esc(c.phone)} · última visita ${c.visits.length?(diff(c.visits[c.visits.length-1])===0?'hoy':'hace '+diff(c.visits[c.visits.length-1])+' días'):'—'}</small></span>${p.full?'<span class="pill">Premio</span>':''}</button>`}).join(''):'<p class="note">Sin resultados.</p>';
+ const c=cur(),b=S.biz;if(!c){$('cashier').innerHTML='<p>No hay clientes todavía.</p>';return}
+ const p=progress(c);
+ let ctr='';
+ if(b.type==='sellos')ctr=`<div class="row"><button class="btn" id="addStamp" ${p.full?'disabled':''}>Sumar 1 sello</button></div>
+  <label for="migr">Pasar sellos de la tarjeta de cartón</label>
+  <div class="row"><input id="migr" type="number" min="1" max="${b.goal}" style="flex:1 1 90px" placeholder="Ej. 7"><button class="btn ghost" id="doMigr">Pasar sellos</button></div>`;
+ else ctr=`<label for="amt">Monto de la compra (USD)</label><div class="row"><input id="amt" type="number" min="0" step="0.01" style="flex:1 1 90px" placeholder="12.50"><button class="btn" id="addAmt">Registrar compra</button></div><p class="note">${b.type==='puntos'?'1 punto por cada dólar.':b.goal+'% del monto vuelve como saldo.'}</p>`;
+ $('cashier').innerHTML=`<p class="note">Tarjeta escaneada</p><h3 style="font-size:22px">${esc(c.name)}</h3>
+  <p style="margin-top:6px">${esc(p.txt)}</p>${ctr}
+  <div class="row" style="margin-top:16px"><button class="btn alt" id="redeem" ${p.full?'':'disabled'}>Entregar premio</button></div>
+  <div class="msg" id="cajaMsg"></div>
+  <p class="note" style="margin-top:14px">${c.consent?'Acepta avisos: recibirá la confirmación en su pantalla de bloqueo.':'No aceptó avisos: no se le envían mensajes.'}</p>`;
+}
+function flash(id,t){const m=$(id);if(m){m.textContent=t;m.classList.add('on')}}
+
+function renderAvisos(){
+ $('autos').innerHTML=AUTOS.map(a=>`<div class="auto"><div><h3>${a.n}</h3><p>${a.d}</p></div><label class="sw" aria-label="${a.n}"><input type="checkbox" data-auto="${a.k}" ${S.autos[a.k]?'checked':''}><span></span></label></div>`).join('');
+ const tc=$('testCli').value,tt=$('testType').value;
+ $('testCli').innerHTML=S.clients.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}${c.consent?'':' (sin consentimiento)'}</option>`).join('');
+ $('testType').innerHTML=AUTOS.map(a=>`<option value="${a.k}">${a.n}</option>`).join('');
+ if(tc)$('testCli').value=tc;if(tt)$('testType').value=tt;
+}
+function inSeg(c,k){const l=c.visits.length?diff(c.visits[c.visits.length-1]):999;
+ if(k==='m1')return l>=30&&l<=60;if(k==='m2')return l>60;if(k==='casi'){const p=progress(c);return S.biz.type!=='cashback'&&!p.full&&p.left<=(S.biz.type==='sellos'?2:20)}return true}
+function renderPromos(){
+ $('segSeg').innerHTML=SEGS.map(s=>`<button type="button" data-seg="${s.k}" aria-pressed="${S.seg===s.k}">${s.n}</button>`).join('');
+ const all=S.clients.filter(c=>inSeg(c,S.seg)),ok=all.filter(c=>c.consent);
+ $('segCount').textContent=`${all.length} clientes en este grupo · ${ok.length} aceptaron recibir promociones y la recibirán.`;
+ $('promoList').innerHTML=S.promos.length?S.promos.slice().reverse().map(p=>{const done=diff(p.date)>=2;const pc=p.sent?Math.round(p.ret/p.sent*100):0;
+  return `<div class="promo"><div style="flex:1 1 200px"><b>${esc(p.title)}</b><br><span class="note">${esc(SEGS.find(s=>s.k===p.seg)?.n)} · ${p.date===today()?'hoy':'hace '+diff(p.date)+' días'} · ${p.sent} enviadas</span>
+  ${done?`<div class="prog"><i style="width:${pc}%"></i></div>`:''}</div>
+  <div style="text-align:right">${done?`<b style="font:800 22px Sora">${p.ret}</b><br><span class="note">volvieron (${pc}%)</span>`:`<button class="btn ghost" data-ff="${esc(p.id)}">Ver resultado a 48 h</button>`}</div></div>`}).join(''):'<p class="note">Aún no has enviado promociones.</p>';
+}
+function renderStats(){const s=stats();
+ $('statTitle').textContent=s.rep>=50?`${s.rep}% de tus clientes ya volvió más de una vez`:'Estadísticas';
+ $('statKpis').innerHTML=[[s.n,'Clientes con tarjeta',`+${s.new30} en 30 días`],[s.v30,'Visitas en 30 días',''],[s.rep+'%','Clientes que repiten',''],[s.red,'Premios entregados','']].map(([b,t,e])=>`<div class="panel stat"><b>${b}</b><span>${t}</span>${e?`<br><em>${e}</em>`:''}</div>`).join('');
+ const days=Array.from({length:14},(_,i)=>daysAgo(13-i));
+ const cnt=days.map(d=>S.clients.reduce((a,c)=>a+c.visits.filter(v=>v===d).length,0));
+ const mx=Math.max(1,...cnt);
+ $('bars').innerHTML=cnt.map((n,i)=>`<div class="${i===13?'hi':''}" style="height:${n/mx*100}%" title="${days[i]}: ${n}"><span>${n||''}</span></div>`).join('');
+ const wd=['D','L','M','X','J','V','S'];
+ $('blab').innerHTML=days.map((d,i)=>`<span>${i===13?'Hoy':wd[parse(d).getDay()]}</span>`).join('');
+ $('cliTable').innerHTML=`<thead><tr><th>Cliente</th><th>Celular</th><th>Visitas</th><th>Progreso</th><th>Avisos</th></tr></thead><tbody>${S.clients.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${c.visits.length}</td><td>${S.biz.type==='sellos'?c.stamps+'/'+S.biz.goal+' sellos':S.biz.type==='puntos'?c.points+' pts':money(c.cash)}</td><td>${c.consent?'Sí':'No'}</td></tr>`).join('')}</tbody>`;
+}
+function renderPlans(){
+ $('plans').innerHTML=PLANS.map(p=>`<div class="plan${p.top?' top':''}"><h3>${p.n}</h3><span class="note">${p.d}</span><div class="price">${p.p?'$'+p.p:'$0'}<small> /mes</small></div><ul>${p.f.map(f=>`<li>${f}</li>`).join('')}</ul></div>`).join('');
+}
+function render(){renderTabs();renderTour();renderHero();renderWallet();renderDesign();renderCaja();renderAvisos();renderPromos();renderStats();renderPlans()}
+
+
+/* recorrido del cliente */
+const CN='Sofía';
+function tCard(k,opt={}){const b=S.biz,g=Math.min(b.goal,20);let mid='';
+ if(b.type==='sellos')mid=`<div class="stamps" style="color:${b.color}">${Array.from({length:g},(_,i)=>`<span class="st${i<k?' on':''}"></span>`).join('')}</div>`;
+ else if(b.type==='puntos'){const pts=Math.round(b.goal*k/8);mid=`<div class="big">${pts}<small style="font:500 14px Inter"> / ${b.goal} pts</small></div>`}
+ else mid=`<div class="big">${money(k*0.6)}</div><div style="font-size:12px;opacity:.85;margin-bottom:8px">saldo cashback</div>`;
+ return `<div class="wcard" style="background:${b.color}"><div class="wtop">${logoHtml(b)}<div><b>${esc(b.name)}</b><small>${esc(b.reward)}</small></div></div>${mid}
+ ${opt.full?`<div style="background:var(--sun);color:#22102e;border-radius:9px;padding:6px 9px;font-weight:600;font-size:13px;margin-bottom:8px">¡Tarjeta completa! Pide tu premio en caja.</div>`:''}
+ <div class="wrow"><div>Cliente<b>${CN}</b></div><div style="text-align:right">Visitas<b>${opt.v??k}</b></div></div>
+ <div class="wqr" style="${opt.bigQr?'width:150px':''}">${qrSvg('fielo:demo-sofia')}</div></div>`}
+function tLeft(k){const b=S.biz;
+ if(b.type==='sellos')return k>=b.goal?'¡Completaste tu tarjeta!':`Te faltan ${b.goal-k} sellos para ${b.reward.toLowerCase()}.`;
+ if(b.type==='puntos')return `Sumaste ${Math.round(b.goal/8)} puntos. Te faltan ${b.goal-Math.round(b.goal*k/8)}.`;
+ return `Ganaste ${money(0.6)} de saldo. Tienes ${money(k*0.6)}.`}
+const tNote=(t,m,w='ahora')=>{const b=S.biz;return `<div class="toast"><span class="ic" style="background:${b.color}">${esc((b.logo||b.name[0]).slice(0,1))}</span><div><small>${esc(b.name)} · ${w}</small><b>${esc(t)}</b><br>${esc(m)}</div></div>`};
+function tLock(notes,day){const d=new Date();if(day)d.setDate(d.getDate()+day);
+ const f=d.toLocaleDateString('es-EC',{weekday:'long',day:'numeric',month:'long'});
+ return `<div class="ts"><div class="lockt"><b>${d.getHours()}:${pad(d.getMinutes())}</b><span>${f}</span></div>${notes.join('')}</div>`}
+const tGoal=()=>S.biz.type==='sellos'?S.biz.goal:8;
+const TOUR=[
+ {t:'Ve el cartel en el mostrador',d:'Al pagar, ve un cartel que dice «Únete al club y gana premios». Abre la cámara de su celular y apunta al QR. No necesita ninguna app.',s:()=>{const b=S.biz;return `<div class="ts cam"><div class="wall"></div><div class="counter"></div>
+  <div class="tent"><div class="hd" style="background:${b.color}">${esc(b.name)}</div><div class="q">${qrSvg('https://fielo.ec/'+slug(b.name)+'/unirse')}</div><p><b>Únete al club</b><br>${esc(b.reward)}</p></div><div class="aim"></div>
+  <div class="camban"><b>Abrir fielo.ec</b>Toca para unirte al club de ${esc(b.name)}</div></div>`}},
+ {t:'Llena un formulario de un minuto',d:'Se abre una página con el logo del negocio. Pone su nombre, celular y cumpleaños, y marca sus autorizaciones: una para sus datos y otra, opcional, para recibir avisos.',s:()=>{const b=S.biz;const ck=t=>`<div class="ck"><i style="background:${b.color}">✓</i>${t}</div>`;return `<div class="ts web"><div class="url">fielo.ec/${esc(slug(b.name))}/unirse</div>
+  <div style="display:flex;justify-content:center">${logoHtml(b)}</div><h4>Únete al club de ${esc(b.name)}</h4>
+  <div class="fi"><small>Nombre</small>Sofía Herrera</div><div class="fi"><small>Celular</small>099 555 0123</div><div class="fi"><small>Cumpleaños</small>14 de marzo</div>
+  ${ck('Acepto el tratamiento de mis datos (LOPDP).')}${ck('Quiero recibir avisos y promociones.')}
+  <div class="go" style="background:${b.color}">Añadir a mi wallet</div></div>`}},
+ {t:'Guarda la tarjeta en su wallet',d:'El celular le muestra su tarjeta y ella toca «Añadir». Funciona igual en iPhone (Apple Wallet) y en Android (Google Wallet).',s:()=>`<div class="ts" style="background:rgba(0,0,0,.55)"><div class="sheet"><div class="sh"><span>Cancelar</span><b>Añadir</b></div>${tCard(0,{v:0})}</div></div>`},
+ {t:'Recibe la bienvenida',d:'La tarjeta queda guardada junto a sus tarjetas y pases. Como aceptó avisos, le llega un mensaje de bienvenida a la pantalla de bloqueo.',s:()=>tLock([tNote('Tarjeta añadida',`¡Bienvenida, ${CN}! Ya tienes tu tarjeta en el wallet.`)])},
+ {t:'En su siguiente compra, la muestra en caja',d:'Abre el wallet y enseña su código. El cajero lo escanea con cualquier celular. Ella no tiene que dar su número ni buscar nada.',s:()=>`<div class="ts">${tCard(1,{bigQr:true})}<div class="scan"><b>Muestra este código en caja</b></div></div>`},
+ {t:'El sello aparece al instante',d:'Segundos después, la tarjeta se actualiza sola y le llega la confirmación con lo que le falta para el premio.',s:()=>tLock([tNote(S.biz.type==='sellos'?'¡Sello sumado!':'¡Compra registrada!',tLeft(2))])},
+ {t:'Si deja de venir, el negocio la recuerda',d:'Tras 30 días sin visitas le llega un aviso automático. El negocio también puede enviar promociones solo a quienes no han vuelto.',s:()=>tLock([tNote('Te extrañamos','Vuelve esta semana y te regalamos un sello doble.','hace 2 min')],32)},
+ {t:'En su cumpleaños, un detalle',d:'El día de su cumpleaños recibe un regalo. Es un motivo concreto para volver.',s:()=>tLock([tNote(`¡Feliz cumpleaños, ${CN}!`,'Hoy tienes un sello de regalo. Te esperamos.')],60)},
+ {t:'Completa la tarjeta',d:'Con el último sello, la tarjeta cambia y le avisa que ya puede pedir su premio.',s:()=>`<div class="ts">${tNote('¡Tarjeta completa!','Pide tu premio en tu próxima visita.')}${tCard(tGoal(),{full:true})}</div>`},
+ {t:'Recibe su premio y vuelve a empezar',d:'El cajero entrega el premio desde el mismo escáner. La tarjeta se reinicia en cero y el ciclo empieza otra vez.',s:()=>`<div class="ts">${tNote('¡Disfruta tu premio!',`${S.biz.reward}. Tu tarjeta empieza de nuevo.`)}${tCard(0,{v:tGoal()+1})}</div>`},
+ {t:'Siempre tiene el control de sus datos',d:'En el reverso de la tarjeta puede apagar los avisos, darse de baja de las promociones o pedir que se borren sus datos, como establece la Ley Orgánica de Protección de Datos Personales.',s:()=>{const b=S.biz;return `<div class="ts back"><div style="display:flex;gap:10px;align-items:center">${logoHtml(b)}<b>${esc(b.name)}</b></div><h4>Detalles de la tarjeta</h4>
+  <div class="it"><span>Avisos automáticos<small>Bienvenida, visitas y cumpleaños</small></span><span class="tg"></span></div>
+  <div class="it"><span>Promociones<small>Máximo 4 al mes</small></span><span class="tg"></span></div>
+  <div class="it"><span>Ver mis datos<small>Nombre, celular y cumpleaños</small></span><span>›</span></div>
+  <div class="it"><span class="red">Eliminar mis datos y la tarjeta</span><span>›</span></div>
+  <div class="it"><span>Contacto del negocio<small>Política de privacidad</small></span><span>›</span></div></div>`}}
+];
+let tTimer=null;
+function stopPlay(){if(tTimer){clearInterval(tTimer);tTimer=null}const b=$('tPlay');if(b)b.textContent='Reproducir'}
+function renderTour(){const i=Math.max(0,Math.min(TOUR.length-1,S.step|0)),x=TOUR[i];
+ $('tNum').textContent=`Paso ${i+1} de ${TOUR.length}`;$('tTitle').textContent=x.t;$('tDesc').textContent=x.d;
+ $('tScreen').innerHTML='<div class="notch"></div>'+x.s();
+ $('tSteps').innerHTML=TOUR.map((s,j)=>`<li><button data-step="${j}" class="${j<i?'done':''}" ${j===i?'aria-current="step"':''}><b>${j+1}</b>${s.t}</button></li>`).join('');
+ $('tDots').innerHTML=TOUR.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('');
+ $('tPrev').disabled=i===0;$('tNext').textContent=i===TOUR.length-1?'Volver al inicio':'Siguiente';
+}
+function go(n){S.step=(n+TOUR.length)%TOUR.length;save();renderTour()}
+addEventListener('keydown',e=>{if(S.tab!=='recorrido'||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+ if(e.key==='ArrowRight'){stopPlay();go((S.step|0)+1)}if(e.key==='ArrowLeft'&&(S.step|0)>0){stopPlay();go((S.step|0)-1)}});
+const TABK=['recorrido','diseno','alta','caja','avisos','promos','stats','planes'];
+addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(TABK.includes(k)&&S.tab!==k){S.tab=k;stopPlay();commit()}});
+
+function visit(c){c.visits.push(today());
+ const b=S.biz;
+ if(S.autos.visita&&c.consent)notify('¡Sello sumado!',AUTOS[1].m(c.name,progress(c).txt));
+}
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.tab){S.tab=t.dataset.tab;stopPlay();try{history.replaceState(null,'','#'+S.tab)}catch(_){}commit();return}
+ if(t.dataset.step){stopPlay();go(+t.dataset.step);return}
+ if(t.id==='tNext'){stopPlay();go((S.step|0)+1);return}
+ if(t.id==='tPrev'){stopPlay();go((S.step|0)-1);return}
+ if(t.id==='tPlay'){if(tTimer){stopPlay();return}if((S.step|0)===TOUR.length-1)go(0);t.textContent='Pausar';tTimer=setInterval(()=>{if((S.step|0)>=TOUR.length-1){stopPlay();return}go((S.step|0)+1)},4500);return}
+ if(t.dataset.tpl){const p=TPLS[+t.dataset.tpl];Object.assign(S.biz,{name:p.n==='Cafetería'?'Café La Ronda':'Mi '+p.n.toLowerCase(),type:p.t,reward:p.r,goal:p.g,color:p.c,logo:p.l,img:''});S.clients.forEach(c=>c.stamps=Math.min(c.stamps,p.g));commit();return}
+ if(t.dataset.type){const k=t.dataset.type;S.biz.type=k;S.biz.goal=k==='sellos'?8:k==='puntos'?150:5;commit();return}
+ if(t.dataset.color){S.biz.color=t.dataset.color;commit();return}
+ if(t.dataset.cli){S.sel=t.dataset.cli;S.notif=null;commit();return}
+ if(t.dataset.seg){S.seg=t.dataset.seg;commit();return}
+ if(t.dataset.ff){const p=S.promos.find(x=>x.id===t.dataset.ff);if(p){p.date=daysAgo(2);p.ret=Math.round(p.sent*(0.25+Math.random()*0.2));
+   S.clients.filter(c=>inSeg(c,p.seg)&&c.consent).slice(0,p.ret).forEach(c=>c.visits.push(daysAgo(1)));commit()}return}
+ const c=cur(),b=S.biz;
+ if(t.id==='addStamp'&&c){c.stamps=Math.min(b.goal,c.stamps+1);visit(c);commit();flash('cajaMsg','Sello sumado. Ya aparece en su wallet.');return}
+ if(t.id==='doMigr'&&c){const n=Math.max(0,Math.min(b.goal,parseInt($('migr').value)||0));if(!n){flash('cajaMsg','Escribe cuántos sellos tiene en cartón.');return}c.stamps=Math.min(b.goal,c.stamps+n);commit();flash('cajaMsg',`Se pasaron ${n} sellos de la tarjeta de cartón.`);return}
+ if(t.id==='addAmt'&&c){const a=parseFloat($('amt').value);if(!(a>0)){flash('cajaMsg','Escribe el monto de la compra.');return}
+  if(b.type==='puntos')c.points+=Math.floor(a);else c.cash=Math.round((c.cash+a*b.goal/100)*100)/100;visit(c);commit();flash('cajaMsg',b.type==='puntos'?`+${Math.floor(a)} puntos.`:`+${money(a*b.goal/100)} de saldo.`);return}
+ if(t.id==='redeem'&&c){if(b.type==='sellos')c.stamps=0;else if(b.type==='puntos')c.points-=b.goal;else c.cash=0;c.redeemed++;if(c.consent)notify('¡Disfruta tu premio!',`${b.reward}. Tu tarjeta empieza de nuevo.`);commit();flash('cajaMsg','Premio entregado. La tarjeta se reinició.');return}
+ if(t.id==='testSend'){const tc=S.clients.find(x=>x.id===$('testCli').value),a=AUTOS.find(x=>x.k===$('testType').value);if(!tc||!a)return;
+  if(!tc.consent){flash('testMsg','Este cliente no aceptó recibir avisos, así que no se le envía nada.');return}
+  if(!S.autos[a.k]){flash('testMsg','Este aviso está apagado. Actívalo a la izquierda.');return}
+  S.sel=tc.id;notify(a.n,a.m(tc.name.split(' ')[0],progress(tc).txt));commit();flash('testMsg','Aviso enviado. Míralo en el teléfono de arriba.');return}
+ if(t.id==='copyLink'){navigator.clipboard?.writeText($('joinLink').textContent).then(()=>t.textContent='Copiado',()=>t.textContent='No se pudo copiar');return}
+ if(t.id==='copyCsv'){const rows=[['Nombre','Celular','Cumpleaños','Visitas','Sellos','Puntos','Saldo','Acepta avisos','Alta']].concat(S.clients.map(c=>[c.name,c.phone,c.birth,c.visits.length,c.stamps,c.points,c.cash,c.consent?'Sí':'No',c.joined]));
+  const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+  navigator.clipboard?.writeText(csv).then(()=>t.textContent='Lista copiada',()=>t.textContent='No se pudo copiar');return}
+ if(t.id==='reset'){if(t.dataset.sure){S=seed();commit();t.textContent='Reiniciar demostración';delete t.dataset.sure}else{t.dataset.sure=1;t.textContent='Toca otra vez para confirmar'}return}
+});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.auto){S.autos[t.dataset.auto]=t.checked;commit()}
+ if(t.id==='logoFile'&&t.files[0]){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const cv=document.createElement('canvas');cv.width=cv.height=96;const x=cv.getContext('2d');const s=Math.min(im.width,im.height);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,96,96);S.biz.img=cv.toDataURL('image/png');commit()};im.src=r.result};r.readAsDataURL(t.files[0])}
+});
+document.addEventListener('input',e=>{const t=e.target,b=S.biz;
+ if(t.id==='bizName'){b.name=t.value||'Mi negocio';commit()}
+ if(t.id==='reward'){b.reward=t.value||'Premio';commit()}
+ if(t.id==='goal'){const v=parseInt(t.value);if(v>0){b.goal=b.type==='sellos'?Math.min(20,v):v;commit()}}
+ if(t.id==='logoTxt'){b.logo=t.value.toUpperCase();b.img='';commit()}
+ if(t.id==='search')renderCaja();
+});
+$('joinForm').addEventListener('submit',e=>{e.preventDefault();
+ const name=$('jName').value.trim(),phone=$('jPhone').value.trim();if(!name||!phone)return;
+ const c={id:'c'+Date.now(),name,phone,birth:$('jBirth').value,consent:$('jNotif').checked,joined:today(),visits:[],stamps:0,points:0,cash:0,redeemed:0};
+ S.clients.unshift(c);S.sel=c.id;S.notif=null;
+ if(c.consent&&S.autos.alta)notify('Tarjeta añadida',AUTOS[0].m(name.split(' ')[0]));
+ commit();e.target.reset();flash('joinMsg',`Listo, ${name.split(' ')[0]}: tu tarjeta ya está en el wallet (mírala en el teléfono de arriba).`);
+});
+$('promoForm').addEventListener('submit',e=>{e.preventDefault();
+ const to=S.clients.filter(c=>inSeg(c,S.seg)&&c.consent);
+ if(!to.length){flash('promoMsg','Nadie de este grupo aceptó recibir promociones.');return}
+ const p={id:'p'+Date.now(),date:today(),seg:S.seg,title:$('pTitle').value||'Promoción',text:$('pText').value,sent:to.length,ret:0};
+ S.promos.push(p);S.sel=to[0].id;notify(p.title,p.text);commit();flash('promoMsg',`Enviada a ${to.length} clientes. Les llega a la pantalla de bloqueo.`);
+});
+addEventListener('claude:export',e=>e.detail.setRows('#cliTable',S.clients.map(c=>({Cliente:c.name,Celular:c.phone,Visitas:String(c.visits.length),Sellos:String(c.stamps),'Acepta avisos':c.consent?'Sí':'No'}))));
+
+const h=window.claude?.hot;
+const start=d=>{load(d);{const k=location.hash.slice(1);if(TABK.includes(k))S.tab=k;else if(!d||!d.biz)S.tab='recorrido'}if(S.step==null)S.step=0;h?.snapshot(()=>S);render()};
+h?.ready?h.ready(start):start(h?.data);
+}
+</script>
+</body>
+</html>
