@@ -121,6 +121,7 @@ function text(stack, s, font, color = COL.ink) {
 function buildWidget(s, family) {
   const st = info(s);
   const w = new ListWidget();
+  w.url = URLScheme.forRunningScript(); // al tocar el widget se abre el menú, no solo la app
   const next = new Date(now.getTime() + 30 * 60 * 1000);
   const midnight = new Date(Y, M - 1, D + 1, 0, 0, 5);
   w.refreshAfterDate = next < midnight ? next : midnight;
@@ -233,6 +234,15 @@ async function menu(s) {
     Safari.open("whatsapp://send?text=" + encodeURIComponent(msg));
   }
   if (pick === 5) await buildWidget(s, "large").presentLarge();
+  if (pick >= 0 && pick <= 3) {
+    // Confirma lo que quedó guardado; el widget de la pantalla se pone al día cuando iOS lo recarga.
+    const now2 = info(loadState());
+    const ok = new Alert();
+    ok.title = "Guardado";
+    ok.message = YO + ": " + dias(now2.me) + " · " + RIVAL + ": " + dias(now2.her) + "\n" + (now2.done ? "Hoy está sellado 🐾" : "Hoy aún sin sellar");
+    ok.addAction("OK");
+    await ok.present();
+  }
 }
 
 // ---------- Arranque ----------
